@@ -1,0 +1,159 @@
+# ============================================================
+#  我的语库（客户端热词）—— 音素模糊匹配 + 强制替换
+#  格式：最终输出 | 别名1 | 别名2 ~~~ 黑名单
+#  第一列是识别结果要“写成”的样子，后面是可能被听错的写法
+#  以 # 开头为注释；保存后约 3 秒自动生效，无需重启
+# ============================================================
+
+# ---------- 口语纠正 / 工具名 ----------
+CapsWriter | Caps Rider
+CapsWriter-Offline | CapsWriter Offline
+Claude | 克劳德 | 克劳得
+Claude Code | cloud cold | cloud code
+Qwen3-ASR | 千问ASR | 千问3ASR
+Qwen3-TTS | 千问TTS | 千问3TTS
+Paraformer | performer
+SenseVoice-Small | SenseVoice Small
+Fun-ASR-Nano | 放 ASR Nano
+Llama.cpp | llama cpp | 拉马点 CPP
+CUDA | 酷的 | kuda
+PyTorch
+TensorRT
+TensorFlow
+Transformer
+DirectML
+Vulkan
+GGUF
+ONNX
+config_client.py | config_client 点 py | config_client
+config_server.py | config_server 点 py | config_server
+
+# ---------- 我的项目 / 板子 / 硬件 ----------
+NanoPi M5 | Nano Pi M5 | 纳米派 M5
+RK3506 | RK 3506
+RK3576 | RK 3576
+IMX415 | IMX 415
+CAM415
+ESP32
+STM32 | STM 32
+STM32H750 | STM32 H750
+H750
+STM32F103C8T6 | F103C8T6
+N32G452xC | N32G452 | N32 G452
+N32Cube | N32 Cube
+EIDE | E IDE
+arm-none-eabi-gcc | arm none eabi gcc
+DAPLink | DAP link | dock link
+J-Link | J Link
+STLink | ST Link
+R36S
+ST7703
+AS5047P
+FriendlyElec | Friendly Elec
+万象奥科
+AX201
+RTL8812AU
+SE2102
+
+# ---------- 嵌入式 / 总线 / 外设 ----------
+CAN总线
+CAN通信
+CAN协议
+CAN卡
+UART | U ART
+I2C | I 2 C
+SPI
+PWM
+GPIO | G P I O
+ADC
+DMA
+MIPI
+DSI
+HDMI
+EDID
+NVMe
+EKF
+OFFSET
+
+# ---------- 系统 / 网络 ----------
+netfilter
+dhcpcd
+polkit
+zram
+journald
+SSH
+WSL
+WiFi | Wi-Fi
+DD-WRT | DD WRT
+WPA2
+OpenWrt
+iptables
+Debian
+Ubuntu
+mDNS
+nmcli
+xrandr
+dmesg
+
+# ---------- 视觉 / AI ----------
+ArUco | Aruco | ar uco
+OpenCV | Open CV
+cv2
+ultralytics
+YOLO
+YOLOv8 | YOLO V8
+RKNN
+NPU
+mAP
+IoU
+NMS
+
+# ---------- 开发工具 / 软件 ----------
+GitHub | Git Hub
+VS Code | VSCode | VS code
+MCP
+API
+JSON
+YAML
+WebSocket
+HTTP
+HTTPS
+URL
+UUID
+CLI
+GUI
+SDK
+JDK
+Gradle
+Kotlin
+Android Studio
+adb
+Mock
+PySide6
+PyQt5
+GStreamer
+Playwright
+FastMCP
+PowerShell
+ffmpeg
+PyInstaller
+SolidWorks
+AutoHotkey
+Sandboxie
+winget
+pip
+venv
+Conda
+CMake
+Makefile
+Copilot2Claude | Copilot to Claude
+MockRun
+cc-switch
+SSID
+CDC-ACM | CDC ACM
+fp16 | FP16
+segfault
+
+# ---------- 自定义短语（示例，按需修改）----------
+# 138xxxxxxxx | 我的手机号
+# xxx@example.com | 我的邮箱
