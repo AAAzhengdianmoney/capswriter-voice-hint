@@ -20,7 +20,7 @@ HINT_LOG = os.path.join(HERE, "hint.log")
 # 录音快捷键的显示文字（按 config_client.py 里的设置修改）
 HOTKEY_LABEL = "右 Alt"
 
-FONT = ("Microsoft YaHei UI", 12)
+FONT = ("Microsoft YaHei UI", 10)
 COLOR_REC = "#2563eb"    # 录音中：蓝
 COLOR_WAIT = "#d97706"   # 识别中：橙
 COLOR_OK = "#16a34a"     # 完成：绿
@@ -74,7 +74,7 @@ class Toast:
         self.frame = tk.Frame(self.win, bg=COLOR_REC)
         self.frame.pack(fill="both", expand=True)
         self.label = tk.Label(self.frame, text="", fg="white", bg=COLOR_REC,
-                              font=FONT, padx=18, pady=10)
+                              font=FONT, padx=12, pady=5)
         self.label.pack()
         self._hide_job = None
         self._setup_no_activate()
@@ -194,21 +194,20 @@ def main():
 
     def handle(line):
         if "触发：开始录音" in line:
-            toast.show(f"正在录音…（松开 {HOTKEY_LABEL} 结束）", COLOR_REC)
+            toast.show("正在录音…", COLOR_REC)
         elif "取消录音任务" in line:
-            toast.show("录音太短，已取消", COLOR_GREY, 1000)
+            toast.show("录音太短", COLOR_GREY, 1000)
         elif "释放：完成录音" in line:
             toast.show("正在识别…", COLOR_WAIT, 15000)
         elif "收到最终识别结果:" in line:
             m = re.search(r"收到最终识别结果:\s*(.*?),\s*时延:", line)
             text = m.group(1).strip() if m else ""
             if text:
-                shown = text if len(text) <= 40 else text[:38] + "…"
-                toast.show("识别完成：" + shown, COLOR_OK, 2000)
+                toast.hide()          # 结果已经打到输入框里了，不再弹“识别完成”
             else:
                 toast.show("未识别到内容", COLOR_GREY, 1500)
         elif "WebSocket 建立成功" in line:
-            toast.show(f"语音输入已就绪 · 按住 {HOTKEY_LABEL} 说话", COLOR_OK, 2500)
+            toast.show(f"语音输入已就绪 · 按住 {HOTKEY_LABEL} 说话", COLOR_OK, 2000)
         elif "已断开服务端连接" in line:
             toast.show("与服务端已断开，正在重连…", COLOR_WAIT, 3000)
 
