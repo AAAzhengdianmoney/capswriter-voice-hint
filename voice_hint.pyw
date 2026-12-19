@@ -78,6 +78,28 @@ class Toast:
         self.label.pack()
         self._hide_job = None
         self._setup_no_activate()
+        self._setup_round_corners()
+
+    def _setup_round_corners(self):
+        """Windows 11：用 DWM 给无边框窗口加圆角。"""
+        try:
+            self.win.update_idletasks()
+            user32 = ctypes.windll.user32
+            user32.GetParent.restype = ctypes.c_void_p
+            user32.GetParent.argtypes = [ctypes.c_void_p]
+            hwnd = user32.GetParent(self.win.winfo_id()) or self.win.winfo_id()
+            dwmwa_window_corner_preference = 33
+            dwmwcp_round = 2
+            value = ctypes.c_int(dwmwcp_round)
+            hr = ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                ctypes.c_void_p(hwnd),
+                ctypes.c_uint(dwmwa_window_corner_preference),
+                ctypes.byref(value),
+                ctypes.sizeof(value),
+            )
+            log(f"dwm rounded corners hr={hr}")
+        except Exception as e:
+            log(f"rounded corners failed: {e}")
 
     def _setup_no_activate(self):
         """加上 WS_EX_NOACTIVATE/TOOLWINDOW，避免抢焦点、不进任务栏。"""

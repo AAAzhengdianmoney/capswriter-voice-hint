@@ -2,7 +2,7 @@
 
 给 Windows 离线语音输入工具 [CapsWriter-Offline](https://github.com/HaujetZhao/CapsWriter-Offline)（v2.6）做的配套小工具：
 
-- 🎤 **屏幕底部提示浮窗**：录音中 → 正在识别 → 识别完成（显示文本，2 秒后消失）
+- 🎤 **屏幕底部提示浮窗**：圆角、半阴影提示条；录音中 → 正在识别 → 识别完成（显示文本，2 秒后消失）
 - ⚡ **一键装好开机自启**：登录后自动依次启动服务端、客户端和浮窗
 - 📖 **附一份个人技术术语热词库示例**（`examples/hot.txt`，137 条开发/嵌入式/视觉术语）
 
@@ -24,7 +24,7 @@ CapsWriter-Offline 本身没有屏幕上的“正在录音”提示——作者�
 
 ## 环境要求
 
-- Windows 10 / 11
+- Windows 10 / 11（圆角需要 Windows 11；Win10 下自动退化为方角）
 - Python 3（安装时勾选 *Add python.exe to PATH*；tkinter 随 Python 自带）
 - [CapsWriter-Offline v2.6](https://github.com/HaujetZhao/CapsWriter-Offline/releases) 已安装
 
