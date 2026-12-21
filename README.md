@@ -85,7 +85,7 @@ CAN总线
 
 > 小提示：`CAN` 这种同时是常用英文单词的缩写，用短语写法（`CAN总线`/`CAN通信`）避免英文句子里的 "can" 被误改。
 >
-> 另外可把常用术语填进 `config_client.py` 的 `context`（Qwen3-ASR 会用作语境增强），需重启客户端生效。
+> ⚠️ 不要把长词表填进 `config_client.py` 的 `context`：Qwen3-ASR 在短音频/静音时会把 system 提示里的词表整段念出来（踩过的坑）。术语纠错用 `hot.txt` 就够了。
 
 ## 原理
 
