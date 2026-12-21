@@ -2,10 +2,12 @@
 .SYNOPSIS
     安装 / 卸载 CapsWriter-Offline 语音输入状态提示浮窗与开机自启。
 .DESCRIPTION
-    在当前用户的“启动”文件夹写入 CapsWriter-Offline.vbs，
-    开机登录后依次启动 start_server.exe、start_client.exe 和 voice_hint.pyw。
+    默认：在当前用户的“启动”文件夹写入 CapsWriter-Offline.vbs。
+    -Admin：改为创建计划任务（最高权限、登录时触发，不弹 UAC），适合需要在管理员终端里使用语音输入的情况。
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File .\install.ps1 -CapsWriterDir "D:\Tools\CapsWriter-Offline\app\CapsWriter-Offline"
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File .\install.ps1 -CapsWriterDir "D:\Tools\CapsWriter-Offline\app\CapsWriter-Offline" -Admin
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
 #>
@@ -13,20 +15,22 @@
 param(
     [string]$CapsWriterDir,
     [switch]$Uninstall,
-    [switch]$NoStart
+    [switch]$NoStart,
+    [switch]$Admin
 )
 
 $ErrorActionPreference = 'Stop'
 $startup = [Environment]::GetFolderPath('Startup')
-$vbsPath = Join-Path $startup 'CapsWriter-Offline.vbs'
+$vbsName = 'CapsWriter-Offline.vbs'
+$taskName = 'CapsWriter-Offline'
 
 if ($Uninstall) {
-    if (Test-Path $vbsPath) {
-        Remove-Item $vbsPath -Force
-        Write-Host "已移除开机自启: $vbsPath"
-    } else {
-        Write-Host "未找到开机自启脚本: $vbsPath"
-    }
+    $startupVbs = Join-Path $startup $vbsName
+    if (Test-Path $startupVbs) { Remove-Item $startupVbs -Force; Write-Host "已移除开机自启: $startupVbs" }
+    $task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+    if ($task) { Unregister-ScheduledTask -TaskName $taskName -Confirm:$false; Write-Host "已移除计划任务: $taskName" }
+    $launcher = Join-Path $PSScriptRoot 'startup_launcher.vbs'
+    if (Test-Path $launcher) { Remove-Item $launcher -Force }
     return
 }
 
@@ -75,11 +79,32 @@ $vbs = @(
     'sh.Run Chr(34) & appDir & "\start_client.exe" & Chr(34), 1, False'
     'sh.Run Chr(34) & py & Chr(34) & " " & Chr(34) & hint & Chr(34) & " " & Chr(34) & appDir & Chr(34), 0, False'
 )
-Set-Content -Path $vbsPath -Value $vbs -Encoding Unicode
-Write-Host "已写入开机自启: $vbsPath"
 
-if (-not $NoStart) {
-    Start-Process -FilePath 'wscript.exe' -ArgumentList ('"' + $vbsPath + '"')
-    Write-Host '已立即启动（服务端、客户端、提示浮窗）。'
+if ($Admin) {
+    $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    if (-not $isAdmin) { throw '使用 -Admin 需要以管理员身份打开 PowerShell（右键 → 以管理员身份运行）。' }
+    $vbsPath = Join-Path $PSScriptRoot 'startup_launcher.vbs'
+    Set-Content -Path $vbsPath -Value $vbs -Encoding Unicode
+    $oldVbs = Join-Path $startup $vbsName
+    if (Test-Path $oldVbs) { Remove-Item $oldVbs -Force }
+    $user = "$env:USERDOMAIN\$env:USERNAME"
+    $action = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument ('"' + $vbsPath + '"')
+    $trigger = New-ScheduledTaskTrigger -AtLogOn -User $user
+    $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Highest
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description 'CapsWriter 离线语音输入（管理员权限启动）' -Force | Out-Null
+    Write-Host "已创建管理员权限计划任务: $taskName（登录时自动启动，不弹 UAC）"
+    if (-not $NoStart) {
+        Start-ScheduledTask -TaskName $taskName
+        Write-Host '已立即启动（管理员权限）。'
+    }
+} else {
+    $vbsPath = Join-Path $startup $vbsName
+    Set-Content -Path $vbsPath -Value $vbs -Encoding Unicode
+    Write-Host "已写入开机自启: $vbsPath"
+    if (-not $NoStart) {
+        Start-Process -FilePath 'wscript.exe' -ArgumentList ('"' + $vbsPath + '"')
+        Write-Host '已立即启动（服务端、客户端、提示浮窗）。'
+    }
 }
 Write-Host '完成。下次登录 Windows 会自动启动。'

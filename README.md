@@ -43,6 +43,14 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -CapsWriterDir "D:\Tools\
 2. 在当前用户的「启动」文件夹写入 `CapsWriter-Offline.vbs`（登录后依次启动 服务端 → 客户端 → 提示浮窗）
 3. 立即启动一次（加 `-NoStart` 可跳过）
 
+### 管理员权限启动（在管理员终端/CLI 里使用时）
+
+Windows 的 UIPI 机制会让普通权限的程序无法向管理员权限的窗口输入文字。如果你在**以管理员身份运行的终端/CLI** 里使用语音输入，请用 `-Admin` 模式安装（改为创建登录时触发的计划任务，最高权限、不弹 UAC），需要**以管理员身份打开 PowerShell** 再运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -CapsWriterDir "D:\Tools\CapsWriter-Offlinepp\CapsWriter-Offline" -Admin
+```
+
 卸载开机自启：
 
 ```powershell
